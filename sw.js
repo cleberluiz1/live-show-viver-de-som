@@ -1,9 +1,15 @@
 // Service Worker para LIVE SHOW
-const CACHE_NAME = 'live-show-v3.0';
-const urlsToCache = [
-    '/live-show-viver-de-som/',
-    '/live-show-viver-de-som/index.html',
-    '/live-show-viver-de-som/manifest.json'
+const CACHE_NAME = 'live-show-v5.1';
+const APP_SHELL = [
+    './',
+    './index.html',
+    './monitor.html',
+    './manifest.json',
+    './icon.svg',
+    './assets/css/app.css',
+    './assets/js/app.js',
+    './assets/css/monitor.css',
+    './assets/js/monitor.js'
 ];
 
 // Instalação - cache dos arquivos essenciais
@@ -11,7 +17,7 @@ self.addEventListener('install', (event) => {
     event.waitUntil(
         caches.open(CACHE_NAME).then((cache) => {
             console.log('✅ Cache criado');
-            return cache.addAll(urlsToCache);
+            return cache.addAll(APP_SHELL);
         })
     );
     self.skipWaiting();
@@ -37,7 +43,7 @@ self.addEventListener('activate', (event) => {
 // Intercepta requisições - estratégia Cache First
 self.addEventListener('fetch', (event) => {
     // Não cacheia requisições de áudio (Blob URLs)
-    if (event.request.url.startsWith('blob:')) {
+    if (event.request.method !== 'GET' || event.request.url.startsWith('blob:')) {
         return;
     }
     
@@ -61,7 +67,7 @@ self.addEventListener('fetch', (event) => {
                 return response;
             }).catch(() => {
                 // Fallback offline
-                return caches.match('/live-show-viver-de-som/');
+                return caches.match('./index.html');
             });
         })
     );
